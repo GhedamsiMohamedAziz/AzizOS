@@ -1,0 +1,36 @@
+{
+  "name": "aziz",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@11.8.0",
+  "scripts": {
+    "build": "tsc -b",
+    "ui:build": "pnpm --filter @aziz/dashboard-ui build",
+    "typecheck": "tsc -b",
+    "typecheck:tests": "node scripts/typecheck-tests.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run --coverage",
+    "scan:skills": "node scripts/scan-skills.mjs",
+    "scan:secrets": "node scripts/scan-secrets.mjs",
+    "audit": "pnpm audit --audit-level=high --prod",
+    "scan:supply-chain": "node scripts/scan-supply-chain.mjs --check",
+    "report:supply-chain": "node scripts/scan-supply-chain.mjs",
+    "verify": "pnpm build && pnpm typecheck:tests && pnpm lint && pnpm format:check && pnpm test && pnpm scan:secrets && pnpm scan:skills && pnpm scan:supply-chain && pnpm audit --audit-level=high --prod"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.10.5",
+    "@vitest/coverage-v8": "5.0.0",
+    "eslint": "10.9.1",
+    "prettier": "3.9.6",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.69.0",
+    "vitest": "5.0.0"
+  }
+}

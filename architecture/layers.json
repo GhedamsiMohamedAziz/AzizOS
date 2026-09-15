@@ -1,0 +1,29 @@
+{
+  "$comment": "ARCHITECTURE.md §2, the ONE copy of the layering table. Read by architecture/package-graph.test.ts (the rule) and by eslint.config.js (the editor-time echo). `layer` orders packages bottom-up: a package may import its own layer or below (the graph must stay acyclic), never above; `imports` lists what it may import at runtime. A test file may additionally import a declared devDependency that sits at most one layer above its own package.",
+  "packages": {
+    "core": { "layer": 0, "imports": [] },
+    "company": { "layer": 1, "imports": ["core"] },
+    "memory": { "layer": 1, "imports": ["core"] },
+    "workflows": { "layer": 1, "imports": ["core"] },
+    "agent-host": { "layer": 2, "imports": ["core", "company", "memory"] },
+    "fleet": { "layer": 3, "imports": ["core", "company", "memory", "workflows", "agent-host"] },
+    "azizd": { "layer": 3, "imports": ["core", "agent-host", "fleet"] },
+    "evals": { "layer": 3, "imports": ["core", "company", "memory", "agent-host"] },
+    "web": { "layer": 4, "imports": ["core", "company", "memory", "agent-host", "fleet"] },
+    "cli": {
+      "layer": 4,
+      "imports": [
+        "core",
+        "company",
+        "memory",
+        "workflows",
+        "agent-host",
+        "azizd",
+        "fleet",
+        "evals",
+        "web"
+      ]
+    },
+    "dashboard-ui": { "layer": 4, "imports": [] }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "@aziz/agent-host",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "aziz-agent-host": "./dist/main.js",
+    "aziz-mcp-server": "./dist/mcp/server-main.js",
+    "aziz-company-mcp-server": "./dist/mcp/company-server-main.js",
+    "aziz-skills-mcp-server": "./dist/mcp/skills-server-main.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aziz/company": "workspace:*",
+    "@aziz/core": "workspace:*",
+    "@aziz/memory": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.30.0",
+    "@slack/bolt": "5.1.0",
+    "@slack/web-api": "8.1.1",
+    "croner": "10.0.1",
+    "imapflow": "1.0.196",
+    "nodemailer": "9.1.1",
+    "yaml": "2.9.0",
+    "zod": "4.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.5",
+    "@types/nodemailer": "7.0.5"
+  }
+}

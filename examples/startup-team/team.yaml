@@ -1,0 +1,17 @@
+team:
+  - name: sam
+    template: engineer
+    first_name: Sam
+    email: sam@example.com
+  - name: robin
+    template: problem-solver
+    first_name: Robin
+    email: robin@example.com
+  - name: casey
+    template: pm
+    first_name: Casey
+    email: casey@example.com
+
+# Optionnel : canaux Slack partages a rejoindre une fois les apps creees.
+# channels:
+#   - C0123456789

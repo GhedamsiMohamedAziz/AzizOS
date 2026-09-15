@@ -1,0 +1,35 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "packages/core/tsconfig.build.json"
+    },
+    {
+      "path": "packages/agent-host/tsconfig.build.json"
+    },
+    {
+      "path": "packages/cli/tsconfig.build.json"
+    },
+    {
+      "path": "packages/azizd/tsconfig.build.json"
+    },
+    {
+      "path": "packages/company/tsconfig.build.json"
+    },
+    {
+      "path": "packages/fleet/tsconfig.build.json"
+    },
+    {
+      "path": "packages/memory/tsconfig.build.json"
+    },
+    {
+      "path": "packages/workflows/tsconfig.build.json"
+    },
+    {
+      "path": "packages/evals/tsconfig.build.json"
+    },
+    {
+      "path": "packages/web/tsconfig.build.json"
+    }
+  ]
+}

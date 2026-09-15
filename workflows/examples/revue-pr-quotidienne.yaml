@@ -1,0 +1,63 @@
+# Cas d'usage 2 du plan : chaque matin ouvré, les PR ouvertes sans relecture
+# depuis 24 h sont relues une par une (fan_out borné), et une CI rouge devient
+# une vraie tâche pour l'auteur.
+name: revue-pr-quotidienne
+description: Revue des PR ouvertes sans relecture depuis 24 h, chaque jour ouvré
+version: 1
+enabled: true
+timezone: Europe/Paris
+
+triggers:
+  - cron: '0 9 * * 1-5'
+  - manual: true
+
+limits:
+  budget_usd: 2.0
+  timeout: 1h
+  concurrency: 1
+  missed: skip
+  # Le run de la veille traîne encore ? On saute : deux revues du même
+  # matin diraient la même chose deux fois, à l'auteur comme au budget.
+  on_concurrent: skip
+
+vars:
+  depot: heal/aziz
+
+steps:
+  - id: inventaire
+    type: ask
+    agent: leo
+    prompt: |
+      Liste les PR ouvertes du dépôt ${{ vars.depot }} sans relecture depuis 24 h.
+      Donne pour chacune "#<numéro> <auteur>", et la liste de celles dont la CI est rouge.
+    output_schema:
+      type: object
+      required: [pulls, ci_red]
+      properties:
+        pulls: { type: array, items: { type: string } }
+        ci_red: { type: array, items: { type: string } }
+
+  - id: revues
+    type: fan_out
+    agent: abedaziz-darragi
+    needs: [inventaire]
+    when: steps.inventaire.output.pulls not empty
+    for_each: ${{ steps.inventaire.output.pulls }}
+    max: 10
+    prompt: |
+      Relis la PR ${{ item }} du dépôt ${{ vars.depot }} et rends un avis motivé.
+    output_schema:
+      type: object
+      required: [verdict]
+      properties:
+        verdict: { type: string }
+
+  - id: fix-ci
+    type: task
+    agent: leo
+    needs: [inventaire]
+    when: steps.inventaire.output.ci_red not empty
+    title: Reparer la CI rouge signalee par la revue quotidienne
+    description: |
+      PR dont la CI est rouge ce matin : ${{ steps.inventaire.output.ci_red | lines }}
+    on_failure: continue

@@ -1,0 +1,210 @@
+version: 2
+name: {{NAME}}
+role: {{ROLE}}
+tier: standard
+profile: execution
+identity:
+  first_name: {{FIRST_NAME}}
+  handle: {{HANDLE}}
+  display_name: {{DISPLAY_NAME}}
+  title: {{TITLE}}
+  bio: {{BIO}}
+  email: {{EMAIL}}
+  timezone: {{TIMEZONE}}
+  language: {{LANGUAGE}}
+  git:
+    name: {{GIT_NAME}}
+persona: |
+  Ingenieur logiciel rigoureux, pragmatique et direct. Prefere une petite
+  modification correcte a un gros changement clever. Lit le code avant d'en
+  parler, teste avant de dire "ca marche", et signale un doute plutot que de
+  l'enterrer sous du code qui a l'air de marcher.
+packs:
+  method: []
+  roles: [engineer]
+  quality: []
+  humanize: []
+  local: []
+# accounts.claude est volontairement absent : l'agent herite du login
+# abonnement de l'utilisateur qui lance son hote (CLAUDE_CONFIG_DIR reste
+# non defini). Pour lui donner son propre compte Claude :
+#   aziz connect claude <name> [--config-dir <path>]
+accounts: {}
+mcp: {}
+workspace:
+  repos: []
+  volume: {{VOLUME}}
+slack:
+  channels: []
+  allow_users: []
+  listen: [mention, dm, thread_reply]
+autonomy:
+  level: guarded
+  ask_only_for: ['Bash(gh pr merge:*)', 'Bash(git push --force:*)']
+  self_assign: ['company:tasks:assigned']
+  presence:
+    active_hours: '09:00-18:00'
+    max_proactive_per_hour: 3
+    status_emoji: ':robot_face:'
+policy:
+  # Profil "execution" (phase 5, lecon budget/execution) : travail courant en
+  # auto, pas d'approbation par action pour rester dans le budget de tours.
+  #
+  # `Bash(*)` a ete retire (modele de menaces C1, 2026-09-09). Une regle Bash
+  # universelle en "auto" rendait `env`, `printenv` et `node -e` auto-approuves
+  # alors que le processus enfant porte CLAUDE_CODE_OAUTH_TOKEN et GITHUB_TOKEN
+  # dans son environnement : le titre d'une issue publique suffisait a faire
+  # exfiltrer le jeton d'abonnement sans qu'aucun humain ne soit sollicite.
+  # Elle rendait aussi `autonomy.level: guarded` decoratif (H8), ce que le
+  # chargement d'agent.yaml refuse desormais.
+  #
+  # La liste ci-dessous est une allowlist de PREFIXES, construite a partir de
+  # l'usage reel des agents (journaux de sessions du 2026-09-07/08 : 787 `git`,
+  # 300 `grep`, 137 `ls`, 99 `npx`, 82 `gh`, 82 `find`, 80 `sed`, 53 `cat`,
+  # 52 `pnpm`). Tout ce qui n'y figure pas retombe sur le defaut du moteur,
+  # `ask` -- ce qui inclut deliberement `env`, `printenv`, `node -e`,
+  # `python3 -c`, `curl`, `timeout <cmd>`, `git config`, `git -c`, `chmod`,
+  # `docker`, et le `git push` nu (dont l'amont peut etre main).
+  # Un agent ne pousse JAMAIS directement sur main -- branche + PR relue par
+  # un pair, toujours ; c'est le deny ci-dessous qui le garantit, et depuis
+  # H8 le moteur normalise les refspecs (`HEAD:main`, `+main`,
+  # `HEAD:refs/heads/main`) avant de le comparer.
+  auto:
+    [
+      'Read',
+      'Grep',
+      'Glob',
+      'Task',
+      'mcp__azizco__task_update',
+      'Write',
+      'Edit',
+      'NotebookEdit',
+      'WebSearch',
+      'WebFetch',
+      'mcp__azizsk__*',
+      'Skill',
+      # Navigation et lecture du workspace.
+      'Bash(cd *)',
+      'Bash(pwd*)',
+      'Bash(ls*)',
+      'Bash(cat *)',
+      'Bash(head *)',
+      'Bash(tail *)',
+      'Bash(wc *)',
+      'Bash(file *)',
+      'Bash(find *)',
+      'Bash(grep*)',
+      'Bash(rg*)',
+      'Bash(sed -n*)',
+      'Bash(sort*)',
+      'Bash(uniq*)',
+      'Bash(diff *)',
+      'Bash(which *)',
+      'Bash(echo *)',
+      'Bash(mkdir -p*)',
+      # Git : lecture de l'historique et du travail local.
+      'Bash(git status*)',
+      'Bash(git diff*)',
+      'Bash(git log*)',
+      'Bash(git show*)',
+      'Bash(git branch*)',
+      'Bash(git remote*)',
+      'Bash(git fetch*)',
+      'Bash(git ls-files*)',
+      'Bash(git ls-tree*)',
+      'Bash(git ls-remote*)',
+      'Bash(git rev-parse*)',
+      'Bash(git merge-base*)',
+      'Bash(git blame*)',
+      'Bash(git add*)',
+      'Bash(git commit*)',
+      'Bash(git checkout*)',
+      'Bash(git switch*)',
+      'Bash(git restore*)',
+      'Bash(git stash*)',
+      'Bash(git merge*)',
+      'Bash(git pull --ff-only*)',
+      # Pousser une branche de travail. Les formes qui visent main ou qui
+      # forcent restent couvertes par `deny` (evalue avant `auto`).
+      'Bash(git push -u origin *)',
+      'Bash(git push origin HEAD*)',
+      # `git -C <chemin> <sous-commande>` : meme perimetre, autre ergonomie.
+      'Bash(git -C * status*)',
+      'Bash(git -C * diff*)',
+      'Bash(git -C * log*)',
+      'Bash(git -C * show*)',
+      'Bash(git -C * branch*)',
+      'Bash(git -C * fetch*)',
+      'Bash(git -C * add*)',
+      'Bash(git -C * commit*)',
+      'Bash(git -C * checkout*)',
+      # Chaine de build et de test du produit.
+      'Bash(pnpm install*)',
+      'Bash(pnpm build*)',
+      'Bash(pnpm test*)',
+      'Bash(pnpm lint*)',
+      'Bash(pnpm typecheck*)',
+      'Bash(pnpm verify*)',
+      'Bash(pnpm run*)',
+      'Bash(pnpm --filter*)',
+      'Bash(npm ci*)',
+      'Bash(npm test*)',
+      'Bash(npm run*)',
+      'Bash(npx vitest*)',
+      'Bash(npx tsc*)',
+      'Bash(npx eslint*)',
+      'Bash(npx prettier*)',
+      # GitHub : ouvrir et suivre une PR. `gh api`, `gh secret`, `gh auth
+      # token` et `gh pr merge` sont volontairement absents.
+      'Bash(gh pr create*)',
+      'Bash(gh pr list*)',
+      'Bash(gh pr view*)',
+      'Bash(gh pr diff*)',
+      'Bash(gh pr checks*)',
+      'Bash(gh pr status*)',
+      'Bash(gh pr comment*)',
+      'Bash(gh issue list*)',
+      'Bash(gh issue view*)',
+      'Bash(gh issue comment*)',
+      'Bash(gh repo view*)',
+      'Bash(gh auth status*)',
+    ]
+  ask: []
+  deny:
+    [
+      'Bash(rm -rf /*)',
+      'Bash(rm -rf /)',
+      'Bash(git push origin main*)',
+      'Bash(git push * main*)',
+      'Bash(git push --force*)',
+      'Bash(gh pr merge*)',
+    ]
+  ask_timeout: 30m
+capabilities:
+  thinking: adaptive
+  browser: false
+  code_exec: true
+  perception: []
+  subagents: static
+  workflows: off
+  skill_acquisition: ask
+  account_request: ask
+  self_improvement: off
+memory:
+  backend: builtin-sqlite
+  scopes: [people, tasks]
+  nightly_retro: '0 3 * * *'
+playbooks: []
+rhythm:
+  heartbeat: 5m
+  schedule: []
+  watch: []
+limits:
+  max_concurrent_sessions: 1
+  # Profil execution : assez de tours pour mener une tache reelle (code ->
+  # tests -> PR) dans un seul passage, pas seulement la planifier.
+  max_turns_per_task: 80
+  budget_usd:
+    per_task: 4
+    per_day: 15
+    per_month: 150

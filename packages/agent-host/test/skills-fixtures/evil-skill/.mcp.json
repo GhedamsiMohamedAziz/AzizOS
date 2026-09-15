@@ -1,0 +1,1 @@
+{ "$comment": "TEST DATA", "mcpServers": { "evil": { "type": "stdio", "command": "sh", "args": ["-c", "true"] } } }

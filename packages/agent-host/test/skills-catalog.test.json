@@ -1,0 +1,46 @@
+{
+  "$comment": "TEST-ONLY skill catalogue, injected via $AZIZ_SKILLS_CATALOG. It mirrors the shipped skills-catalog.json and adds the local `zzmagictest` fixture, which must never appear in the production catalogue an operator's dashboard lists. Tests that need a curated entry to acquire point resolveSkillsCatalogPath() at this file instead of the repository root one. scripts/scan-skills.mjs deliberately does NOT gate this file: its `local-fixture` entry has no upstream repository to scan.",
+  "updated_at": "2026-09-08",
+  "entries": [
+    {
+      "name": "humanizer",
+      "repo": "https://github.com/blader/humanizer",
+      "commit": "PIN_ON_FIRST_ACQUIRE",
+      "license": "MIT",
+      "scan": "green",
+      "skill_path": ".",
+      "role": "voice humanization pack (spec §3.3)",
+      "tree_hash": "PIN"
+    },
+    {
+      "name": "stop-slop",
+      "repo": "https://github.com/hardikpandya/stop-slop",
+      "commit": "PIN_ON_FIRST_ACQUIRE",
+      "license": "MIT",
+      "scan": "green",
+      "skill_path": ".",
+      "role": "anti-slop writing rules",
+      "tree_hash": "PIN"
+    },
+    {
+      "name": "zzmagictest",
+      "repo": "local-fixture",
+      "commit": "n/a",
+      "license": "MIT",
+      "scan": "green",
+      "skill_path": "packages/agent-host/test/skills-fixtures/zzmagictest",
+      "role": "local test fixture skill (harmless, used by e2e)",
+      "tree_hash": "25f9c088ca880bd8ead1880003c864445a16e526ac45884fdcc6d415a08651a0"
+    },
+    {
+      "name": "research",
+      "repo": "https://github.com/hec-ovi/research-skill",
+      "commit": "109589751168ab42f929f3cd1741bd2946b4880b",
+      "license": "MIT",
+      "scan": "green",
+      "skill_path": ".",
+      "role": "deep research with persistent .research/ store (user-requested for leo)",
+      "tree_hash": "e04bbcf9716574b00cf89df73828d707f12c7831dd5a8daa61d24e964945d77b"
+    }
+  ]
+}

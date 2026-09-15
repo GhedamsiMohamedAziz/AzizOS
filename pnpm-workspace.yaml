@@ -1,0 +1,70 @@
+packages:
+  - packages/*
+
+# Fenêtre de quarantaine : une version publiée depuis moins de 7 jours n'est
+# jamais acceptée. La grande majorité des compromissions de registre npm sont
+# détectées et dépubliées en quelques heures à quelques jours ; attendre une
+# semaine transforme cette fenêtre en protection automatique, sans revue
+# humaine supplémentaire.
+#
+# `esbuild` (a pinned transitive of the pinned `vite`) ships one, which only
+# fetches/links its platform binary. That binary is already installed as a
+# regular optional dependency (`@esbuild/<platform>`), so esbuild resolves and
+# runs correctly with the script denied -- verified by `esbuild.transformSync`
+# and by a full `pnpm --filter @aziz/dashboard-ui build`. Denying it is
+# therefore free, and it keeps the "nothing executes at install time" rule
+# intact rather than carving out an exception nobody would revisit.
+allowBuilds:
+  esbuild: false
+
+# Threat model H10bis: `imapflow` pulls a `nodemailer` on the path of every
+# INBOUND mail — a message an unauthenticated stranger can send. Three high
+# advisories affect the versions it accepts (GHSA-rcmh-qjqh-p98v recursive
+# DoS in `addressparser`, GHSA-p6gq-j5cr-w38f `raw` bypassing
+# `disableFileAccess`/`disableUrlAccess`, GHSA-2x7j-588g-ccc2 quadratic
+# `addressparser`). The override raises the transitive copy to the same exact
+# version this workspace already pins directly, so there is ONE nodemailer on
+# disk and one version to review — rather than bumping `imapflow` across a
+# major (2.x drops the dependency entirely, but changes its own API).
+overrides:
+  nodemailer: 9.1.1
+
+# Valeur en minutes (7 * 24 * 60). pnpm 11 applique le réglage à la RÉSOLUTION
+# *et* revérifie le lock existant à chaque `pnpm install`, y compris
+# `--frozen-lockfile` : c'est plus strict que ce que la documentation laisse
+# attendre, et c'est ce qui impose la liste ci-dessous.
+minimumReleaseAge: 10080
+
+# La dérogation transitoire posée le 2026-09-09 (34 versions épinglées avant la
+# fenêtre, `release_age_grandfathered` dans stack.lock.json) a expiré le
+# 2026-09-12 et a été vidée le 2026-09-14 : toutes ces versions ont désormais
+# plus de sept jours et passent la fenêtre par elles-mêmes. La liste reste
+# vide ; une nouvelle dérogation exige la même paire (ici + stack.lock.json,
+# avec `expires`), que scripts/scan-supply-chain.mjs vérifie.
+minimumReleaseAgeExclude: []
+
+# Aucun paquet n'est autorisé à exécuter un script d'installation. Allowlist
+# vide, donc refus par défaut — c'est le pendant positif de `ignore-scripts=true`
+# dans `.npmrc` : là on interdit, ici on n'autorise personne, et il faut lever
+# les deux pour qu'un script tourne. `stack.lock.json` →
+# `allowed_install_scripts` inventorie les scripts présents dans l'arbre mais
+# neutralisés, et `scripts/scan-supply-chain.mjs` échoue si un paquet en
+# acquiert un sans passer par cette revue.
+onlyBuiltDependencies: []
+
+# `strictPeerDependencies` reste au défaut (false). Activé le 2026-09-09, il
+# faisait échouer `pnpm --filter @aziz/agent-host deploy --prod` dans
+# deploy/docker/agent.Dockerfile : en mode --prod, le peer optionnel `undici`
+# (demandé par un transitif, satisfait en dev) n'est plus présent et le
+# déploiement s'arrête net -- l'image d'agent ne se construisait plus (CI run
+# 34356829298). Les peers réellement incompatibles sont attrapés par la porte
+# scan-supply-chain (versions exactes, lock complet), pas par ce réglage.
+strictPeerDependencies: false
+
+# Résolution explicite plutôt qu'implicite : à l'ajout d'une dépendance,
+# prendre la version la plus haute compatible. Toutes nos dépendances directes
+# étant épinglées à une version exacte (vérifié par scan-supply-chain), ce
+# réglage ne change rien à l'arbre courant — il fixe le comportement du
+# prochain ajout au lieu de le laisser dépendre de la version de pnpm
+# installée sur la machine qui l'effectue.
+resolutionMode: highest

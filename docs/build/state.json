@@ -1,0 +1,191 @@
+{
+  "project": "AZIZ",
+  "version": "0.1.0",
+  "phase": 8,
+  "phase_status": "done",
+  "updated_at": "2026-09-08T08:30:00Z",
+  "user_directives": [
+    "NO MOCKS anywhere in the project — tests run against real implementations and real services only",
+    "Claude Code with SUBSCRIPTION only — never ANTHROPIC_API_KEY; per-agent CLAUDE_CONFIG_DIR needs its own interactive login (aziz connect claude)",
+    "Slack: NOT NOW (user, 2026-09-05); GitHub test repo created: GhedamsiMohamedAziz/aziz-test-playground; ONE shared Claude account for all agents",
+    "Phase 7: NO VPS — final deployment runs ON THIS MACHINE (user, 2026-09-07)"
+  ],
+  "decisions": [
+    "See docs/adr/ — 0001 stack, 0002 supply chain, 0003 (rev 2) Node>=24 + claude CLI backend + out-of-band approvals",
+    "Sessions bound thread->session AFTER first turn (CLI mints the id)",
+    "Session token never on argv (0600 mcp-config file); protected-path deny rules injected in CLI settings AND host policy",
+    "Defense-in-depth: observed tool_use re-evaluated on host; deny match => policy.violation.detected + interrupt"
+  ],
+  "phase_1_summary": {
+    "tests": 373,
+    "coverage": "stmts ~90% / branches >=80% (documented exclusions: process shells + token-gated Slack live paths)",
+    "real_e2e": [
+      "aziz chat -> real subscription session -> pong (~$0.06/turn)",
+      "--resume continuity on same thread",
+      "deny ['Bash(*)'] enforced end-to-end; ask expires to deny (approval.requested + approval.expired)",
+      "outbound channel allowlist blocks off-list posts",
+      "duplicate delivery ignored (inbox dedupe)",
+      "aziz deploy --local -> detached host -> aziz stop"
+    ],
+    "reviews": [
+      "plan challenged (11 blockers integrated before fan-out, flags verified against CLI 2.1.261)",
+      "two-step non-author review: REVISE (1 blocker, 6 majors, 6 minors) -> all fixed in b51c54e -> confirmation pass: APPROVE (all 13 confirmed)"
+    ],
+    "spend_usd_subscription": "~1.5 total for all integration runs"
+  },
+  "tasks_pending": [
+    "phase-9 (sellable): TOS abonnement vs API, onboarding Slack guide, modele de menaces + pentest externe, backup/upgrade prouves, CGV/DPA, offre design partners"
+  ],
+  "blockers": [
+    "Opus session rate limit hit once at ~05:00 (fixer agent cut mid-task, work completed by main session; resets were at 5:40am)"
+  ],
+  "next_phase": 9,
+  "phase_6_summary": {
+    "proofs": [
+      "read-only dashboard (127.0.0.1, constant-time token, Host check, sqlite ro+immutable)",
+      "aziz watch resident supervisor: own hash-chained journal (watch-audit.ndjson), per-agent backoff 15s..10min with 10min-alive reset, stopped.marker respected both ways",
+      "one-command install.sh proven on fresh Ubuntu container (~55s), .bak + absolute-node guards",
+      "docs: QUICKSTART, RUNBOOK tier_conversation, BUSINESS.md with sourced [MESURÉ]/[HYPOTHÈSE] only",
+      "release plumbing: set-version.mjs (web included), scripts/release.sh"
+    ],
+    "reviews": [
+      "two-step non-author review: REVISE (2 blockers: watch second-writer, BUSINESS.md unsourced figures; 5 majors) -> all fixed e48925f -> confirmation pass: APPROVE (11/11)",
+      "2 reviewer minors (immutable=1 trade-off comment, cp -Pf broken symlink) fixed post-approval"
+    ]
+  },
+  "phase_5_progress": {
+    "lots_done": [
+      "1 TOCTOU sur les transitions de statut (CAS + 2 tests de concurrence reels)",
+      "2 verdict session.rate_limited distinct de session.failed",
+      "CTO collaboration native (pairs Slack, repondant designe, garde anti-boucle, approbations en DM)",
+      "templates de roles (engineer, problem-solver, pm, support) + profile execution|conversation",
+      "aziz team create/link, aziz doctor, aziz evals, aziz cost",
+      "E integration : demo gate 3 agents, e2e reel, durcissement du flake rhythm"
+    ],
+    "gate_3_agents": "VERT — chaine demande -> analyse (robin) -> tache assignee par l'humain -> PR reelle (sam) -> cout rapporte, prouvee par examples/startup-team/demo.mjs et rejouee par packages/cli/src/startup-demo-e2e.test.ts (projet vitest claude-serial)",
+    "ecarts_corriges_pendant_integration": [
+      "aziz task status <id> <statut> n'existait pas : aucun chemin CLI pour rendre une tache `ready`, donc la boucle d'autonomie ne pouvait rien ramasser",
+      "$AZIZ_RUN_TIMEOUT_MS : claudeRunTimeoutMs existait dans AgentRuntimeOptions mais main.ts ne le cablait a rien",
+      "aziz connect github refusait gho_, le prefixe que `gh auth token` rend"
+    ],
+    "in_flight": [],
+    "tests": 1079,
+    "reviews": ["plan REVISE integre (lots 1-2)"],
+    "remaining": [
+      "revue en deux etapes par un non-auteur sur le lot E — livrer n'est pas clore",
+      "extension a 6 agents : procedure pas-a-pas ecrite (examples/startup-team/README.md), a lancer APRES la revue"
+    ]
+  },
+  "phase_2_progress": {
+    "lots_done": [
+      "A scaffold+contracts",
+      "B docker client+supervisor (30 real tests)",
+      "C admin API unix socket (31 tests)",
+      "D agent image 211MB non-root (6 tests)",
+      "E github-app fresh tokens per spawn",
+      "F VPS installer+systemd"
+    ],
+    "in_flight": ["G2 container backend integration + two-agent supervised demo"],
+    "ci": "GitHub Actions GREEN on main (repo GhedamsiMohamedAziz/aziz)"
+  },
+  "phase_3_progress": {
+    "lots_done": [
+      "B company (44 tests, actor ACL)",
+      "C memory FTS5 + ADR-0004",
+      "D autonomy loop + effectivePolicy + azizco MCP (726 total)",
+      "E watchers/cron/presence/standup (real GitHub tests)",
+      "F company CLI + rollback + approvals",
+      "G integration: flagship e2e green — real issue #48 -> real PR #49 unattended on aziz-test-playground; budget refusal; CLI approvals; rollback+restart; nightly retro writing real lessons"
+    ],
+    "in_flight": [],
+    "known_gap": "lot D used a local HTTP GitHub simulator in some collection tests — lot G replaces with real GitHub (no-mocks rule)",
+    "tests": 879,
+    "reviews": [
+      "plan challenged (11 blockers integrated)",
+      "two-step review: REVISE (4 blockers, 7 majors, 6 minors) -> all fixed in 732bb8a -> confirmation: APPROVE"
+    ]
+  },
+  "slack_live": {
+    "status": "CONNECTED 2026-09-05",
+    "workspace": "AzizTeam",
+    "app_id": "A0BVCLQ74QL",
+    "bot": "leo",
+    "proof": "live mention -> queued dedupe -> claude session -> slack_reply in thread (journaled); allow_users=[U0BUTKKS0R5]",
+    "remaining": [
+      "thread resume after restart",
+      "unauthorized-user ignore check",
+      "gated live suite run"
+    ]
+  },
+  "phase_4_summary": {
+    "reviews": [
+      "plan REJECT -> empirical redesign (plugin-dir, host-built plugins)",
+      "two-step review REVISE (4 blockers, 7 majors, 4 minors) -> all fixed -> APPROVE"
+    ],
+    "proofs": [
+      "real skill acquired mid-task and used next turn",
+      "tamper -> quarantine per spawn",
+      "ship-feature playbook -> real PR",
+      "aziz evals via real binary, hard cost ceiling",
+      "aziz cost --verify"
+    ],
+    "live_slack": "leo answering in workspace AzizTeam; gated live suite 26/26"
+  },
+  "phase_5_summary": {
+    "authored_by": "agents (leo lots 1-2, reviewed by abedaziz) + CTO volet merged",
+    "proofs": [
+      "gate-3 chain live: robin analysis -> human checkpoint -> sam real PR (#168 archived)",
+      "native peers: deterministic responder, symmetric loop guard, DM approvals with structured marker",
+      "team create/link/doctor; 4 validated role templates",
+      "governance enforced live: agent pushed main -> PR-only deny; PR #1 opened via the rule"
+    ],
+    "reviews": [
+      "plan critic REVISE (10 blockers merged)",
+      "two-step review REVISE (1 blocker, 5 majors, 5 minors) -> all fixed f3311d6 -> APPROVE"
+    ]
+  },
+  "phase_8_summary": {
+    "scope": "dashboard = plan de controle complet (directive utilisateur 2026-09-07)",
+    "delivered": [
+      "console admin auditee (admin-audit.ndjson HMAC, verrou d'instance, refus audites, CSP nonce, token persistant + rotate-token)",
+      "editeur de politique en chips + simulateur du vrai moteur ; protections non retirables",
+      "system prompt & voix editables, apercu du prompt assemble par la fonction runtime",
+      "approbations : cards, details complets, resolution navigateur, index/--all, historique, ask_timeouts",
+      "budgets jour/mois contraignants sur les 3 chemins de spawn (turn/ambient/retro)",
+      "robustesse : chrono suspendu pendant approbation, disjoncteur par tache, deploy.lock, pidfile possede, heartbeat channel, WAL-aware reads",
+      "resilience abonnement : suspension auto sur rate_limited, reprise auto au reset, messages differes rejoues dans l'ordre",
+      "alertes operateur : bus alerts.ndjson + DM Slack dedupliques, detection par watch, /healthz, aziz alerts",
+      "skills & capacites : liste avec integrite sur disque, catalogue, acquisition/retrait, toggles capacites",
+      "integrations : GitHub/Slack/Claude statut par presence vault, connect/disconnect, ping reel",
+      "cycle de vie : archive/restore (jamais de suppression), duplication (nouvelles cles), identite, avatar",
+      "logs & decisions : fils, visionneuse d'iterations, timeline, recherche plein-texte, export NDJSON",
+      "Travail actionnable : objectifs/projets/taches, transitions, reassignation, priorite, notes, kanban",
+      "front shadcn x Apple : shell sidebar, maitre/detail agents, boutons iconés, evenements lisibles, skeletons, toasts, clavier, responsive"
+    ],
+    "reviews": [
+      "revue non-auteur lot blitz : REVISE (1 bloquant, 4 majeurs, 15 mineurs) -> tous corriges -> APPROVE"
+    ],
+    "known_gaps": ["tests a processus reels flaky sous charge parallele (passent isoles)"]
+  },
+  "post_phase_8_lots": {
+    "scope": "lots livres apres la cloture de la phase 8 (2026-09-08), sur main, CI verte a chaque lot",
+    "delivered": [
+      "canal mail par agent (7120d85) : IMAP/SMTP presets gmail/yahoo/outlook, allow_senders fail-closed, mail_send sous approbation + 50/jour, tests reels GreenMail en conteneur, ADR-0007",
+      "memoire v2 (6562fe8) : memory_recall/memory_forget, rappel contextuel par tour (jamais compte dans recall_count), consolidation apres retro, scope team partage sous approbation, aziz memory, carte Memoire, ADR-0008",
+      "audit page par page du dashboard live (52 captures) -> 10 bugs corriges (5b9e5dd) : confirmations d'actions d'hote, approbations orphelines expirees a la lecture, truncated reel, PR dedupliquees, sante de flotte fidele, watch exclu, KPI depense aligne UTC, fixture retiree du catalogue, validation par champ, fuites techniques",
+      "lot P1 produit (59c4549) : budgets editables + seuils 0.8/1.0 (hote journalise budget.threshold, watch traduit en alerte), journal d'audit admin consultable/exportable + aziz audit, versions du prompt systeme (diff LCS, restauration), notes memoire detail/edition/creation, bloc en ce moment par agent, rotation du jeton depuis l'UI, acquittement des alertes",
+      "utilisateurs & roles (795ab53) : jetons individuels haches, viewer/operator/admin appliques serveur fail-closed, acteur sur chaque audit, page de connexion, ?token= retire de l'URL, aziz users, ADR-0009",
+      "identite GitHub par agent, fail-closed (ADR-0012) : GH_CONFIG_DIR + GIT_CONFIG_GLOBAL + GIT_CONFIG_NOSYSTEM par agent injectes dans l'env du process claude, helper `aziz git-credential` en lecture seule limite a github.com, replis machine supprimes (GhCliTokenProvider du pr-merge-watcher, `gh auth token` de /api/github/prs -> identity: 'missing'), github.identity.missing au demarrage et 1/h, echappatoire dev AZIZ_ALLOW_MACHINE_GH=1 journalisee a chaque tour, scopes larges signales par connect check et par la carte Integrations"
+    ],
+    "in_progress": [
+      "lot P2/P3 : controle du superviseur depuis l'UI, filtres/pagination/export, reglages Mail + pairs dans l'UI, confort (avatars, KPI cliquables, noms de canaux)"
+    ],
+    "known_gaps": [
+      "tests a processus reels flaky sous charge parallele (cli.test pidfile, install-container-e2e hook docker 10s, runtime-concurrency, runtime-socket, events.test 10k) : passent isoles",
+      "tag v0.1.0 toujours a poser par un humain (release.sh)",
+      "onboarding guide en pause (directive relayee : stop)",
+      "nora arretee par l'utilisateur, non redeployee",
+      "canal mail : aucune boite connectee tant que l'utilisateur n'a pas fourni un mot de passe d'application"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+# Applies to the build context of deploy/docker/agent.Dockerfile, which is
+# the whole monorepo root (see scripts/build-agent-image.sh). Keeps the
+# context small and avoids ever baking local secrets or build leftovers into
+# a layer.
+#
+# Named `agent.Dockerfile.dockerignore` (not plain `.dockerignore`) and kept
+# next to the Dockerfile on purpose: verified empirically against BuildKit
+# (Docker 29 / buildx v0.34) that with a context root at the repo root and a
+# Dockerfile that both lives in a subdirectory and is not named `Dockerfile`,
+# only `<dockerfile-basename>.dockerignore` next to the Dockerfile is honored
+# — a `deploy/docker/.dockerignore` at that same path is silently ignored
+# (confirmed with `RUN test -d /repo/node_modules` inside the build stage:
+# present with a plain `.dockerignore` there, absent with this naming).
+
+node_modules
+**/node_modules
+
+dist
+**/dist
+coverage
+**/coverage
+*.tsbuildinfo
+**/*.tsbuildinfo
+
+.git
+.github
+
+docs
+templates
+examples
+
+# NOT ignored: playbooks/ and skills-catalog.json are PRODUCT content the
+# runtime reads (phase 4) — they are copied into /app next to dist/.
+
+.omc
+.env
+.env.*
+*.age
+*.pem
+
+.DS_Store

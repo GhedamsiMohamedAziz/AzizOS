@@ -1,0 +1,44 @@
+# Cas d'usage 5 du plan : réaction à un événement. Une PR fusionnée ouvre une
+# vérification post-déploiement, on laisse le déploiement se stabiliser, puis
+# l'équipe est prévenue du verdict.
+name: post-merge-check
+description: Verification post-deploiement declenchee par une PR fusionnee
+version: 1
+enabled: true
+timezone: Africa/Tunis
+
+triggers:
+  - event: pr.merged
+    filters:
+      repo: heal/aziz
+
+limits:
+  budget_usd: 1.0
+  timeout: 1h
+  # Plusieurs PR peuvent être fusionnées coup sur coup : on veut une
+  # vérification par PR, pas une seule pour le lot.
+  concurrency: 3
+  missed: skip
+  on_concurrent: queue
+
+steps:
+  - id: verification
+    type: task
+    agent: leo
+    title: Verifier le deploiement apres fusion
+    description: |
+      PR fusionnée : ${{ trigger.event.number }} (${{ trigger.event.repo }}).
+      Vérifie que le service répond et que rien n'a régressé.
+
+  - id: stabilisation
+    type: wait
+    needs: [verification]
+    duration: 15m
+
+  - id: verdict
+    type: notify
+    agent: leo
+    needs: [stabilisation]
+    slack:
+      channel: C0C0PBUEC56
+      text: "Post-merge ${{ trigger.event.number }} — vérification terminée : ${{ steps.verification.output.status | default('sans détail') }}"

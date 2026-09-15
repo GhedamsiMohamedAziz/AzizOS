@@ -1,0 +1,47 @@
+# Deliberate FAKE secrets used as test fixtures. Each entry is a precise
+# gitleaks fingerprint (`file:rule:line`, prefixed by a commit for history
+# hits) — never allowlist a whole file.
+#
+# A fingerprint carries a LINE NUMBER, so editing a fixture file above one of
+# these lines silently invalidates its entry and `pnpm scan:secrets` goes red
+# on a fixture that was already reviewed. That is exactly what happened after
+# the phase-5 collaboration lot: this file was refreshed by emptying it, re-
+# running BOTH scans (`gitleaks dir .` for the working tree, `gitleaks detect`
+# for history), and re-reading every finding before re-listing it. Do the same
+# rather than nudging line numbers by hand — a fingerprint nobody re-read is
+# an allowlist entry nobody can vouch for.
+#
+# What is listed here, and why each is not a secret:
+#
+#   - `z26uFbvR1xHJEdHE1OQiO6t8` — Slack's OWN documented example verification
+#     token, published in their Events API docs, kept verbatim inside recorded
+#     real payload fixtures.
+#   - `Ev-phase3-ambient` / `Ev-p1-ambient` — inbox dedupe keys. They look like
+#     opaque identifiers to the scanner because that is what they are: they
+#     name a message, not an authorisation.
+#   - `ABCDEF1234567890` — an obviously fake git signing key in an `agent.yaml`
+#     schema fixture.
+#   - `xoxb-1234567890-abcdefg` / `AGE-SECRET-KEY-1QZ...` — fake secrets fed to
+#     the journal on purpose, to prove it REFUSES to record secret material
+#     (`SecretMaterialError`). Removing them would delete the test that keeps
+#     real secrets out of the audit trail.
+# --- working tree -----------------------------------------------------------
+# --- history (the same fixtures, at the lines they had in each commit) ------
+51817b410b63cae03895b46641084b8bb076de43:packages/core/src/events.test.ts:generic-api-key:229
+51817b410b63cae03895b46641084b8bb076de43:packages/core/src/events.test.ts:generic-api-key:232
+51817b410b63cae03895b46641084b8bb076de43:packages/core/src/schema.test.ts:generic-api-key:22
+5ac5bfb65b88823f9d59902a75a1f321442ffe67:packages/agent-host/src/inbox.test.ts:generic-api-key:369
+5ac5bfb65b88823f9d59902a75a1f321442ffe67:packages/agent-host/src/slack/slack-translate.test.ts:generic-api-key:100
+5ac5bfb65b88823f9d59902a75a1f321442ffe67:packages/agent-host/src/slack/slack-translate.test.ts:generic-api-key:118
+65d258b93a42e2173a6f7aa71269d26b784b705c:packages/agent-host/src/slack/slack-translate.test.ts:generic-api-key:26
+65d258b93a42e2173a6f7aa71269d26b784b705c:packages/agent-host/src/slack/slack-translate.test.ts:generic-api-key:44
+65d258b93a42e2173a6f7aa71269d26b784b705c:packages/agent-host/src/slack/slack-translate.test.ts:generic-api-key:62
+65d258b93a42e2173a6f7aa71269d26b784b705c:packages/agent-host/src/slack/slack-translate.test.ts:generic-api-key:81
+65d258b93a42e2173a6f7aa71269d26b784b705c:packages/agent-host/src/slack/slack-translate.test.ts:generic-api-key:99
+65d258b93a42e2173a6f7aa71269d26b784b705c:packages/agent-host/src/slack/slack-translate.test.ts:generic-api-key:118
+8fe1e85f052ba89115d80092a7001e8fca24794c:packages/agent-host/src/inbox.test.ts:generic-api-key:480
+8fe1e85f052ba89115d80092a7001e8fca24794c:packages/agent-host/src/runtime-peers.test.ts:generic-api-key:141
+8fe1e85f052ba89115d80092a7001e8fca24794c:packages/agent-host/src/slack/slack-translate.test.ts:generic-api-key:447
+8fe1e85f052ba89115d80092a7001e8fca24794c:packages/agent-host/src/slack/slack-translate.test.ts:generic-api-key:464
+b03c3fb815944106bcdd88107f85e10345043027:packages/core/src/oplog.test.ts:github-pat:40
+b03c3fb815944106bcdd88107f85e10345043027:packages/core/src/oplog.test.ts:slack-app-token:48

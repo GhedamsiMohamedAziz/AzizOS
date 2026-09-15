@@ -1,0 +1,48 @@
+# Le workflow du lot 2 : deux étapes, aucune approbation, aucun `ask`.
+#
+# `rapport-hebdo.yaml` est le cas complet du plan (§1, cas d'usage 1) et il a
+# besoin du lot 3 (`ask`, `approval`, `notify`). Celui-ci est sa moitié
+# exécutable aujourd'hui : le coût vérifié est calculé par une commande de la
+# liste blanche, puis une tâche Company est ouverte chez l'agent pour qu'il en
+# fasse quelque chose. C'est exactement ce que le lot 2 sait faire de bout en
+# bout, et c'est ce que sa suite de tests exécute pour de vrai.
+#
+# Importable tel quel : `aziz workflow import workflows/examples/cout-hebdo.yaml`
+name: cout-hebdo
+description: Coût vérifié de la semaine, puis une tâche de synthèse chez l'agent
+version: 1
+enabled: true
+timezone: Africa/Tunis
+
+triggers:
+  - cron: '0 17 * * 5'
+  - manual: true
+
+limits:
+  # Le plafond porte sur le run entier, et il est vérifié contre le ledger réel
+  # avant CHAQUE étape : dépassé, le run passe `blocked` (terminal) et alerte.
+  budget_usd: 1.0
+  timeout: 6h
+  concurrency: 1
+  missed: skip
+  on_concurrent: skip
+
+vars:
+  destinataire: aziz@heal.dev
+
+steps:
+  - id: cout
+    type: command
+    agent: leo
+    # `--json` : la sortie est parsée et devient `steps.cout.output`.
+    run: aziz cost --verify --json
+
+  - id: synthese
+    type: task
+    agent: leo
+    needs: [cout]
+    title: Synthèse hebdomadaire des coûts
+    description: |
+      Rédige la synthèse de la semaine pour ${{ vars.destinataire }}.
+      Coût vérifié du ledger : ${{ steps.cout.output.total_usd }} $.
+      Marque la tâche "done" quand la synthèse est prête.

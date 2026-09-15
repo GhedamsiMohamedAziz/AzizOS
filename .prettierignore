@@ -1,0 +1,16 @@
+node_modules
+dist
+pnpm-lock.yaml
+*.tsbuildinfo
+coverage
+*.sh
+packages/agent-host/test/skills-fixtures
+# Rapport GÉNÉRÉ par scripts/scan-supply-chain.mjs : son contenu (tableaux de
+# licences, justifications reprises telles quelles de stack.lock.json) est
+# produit par le script, pas écrit à la main. Le formater ici reviendrait à
+# exiger que le générateur reproduise l'alignement de tableaux de prettier.
+docs/security/supply-chain-report.md
+# Role templates use {{TOKEN}} placeholders substituted before YAML parsing;
+# prettier's YAML parser reads an unquoted {{X}} as a (malformed) flow
+# mapping and corrupts it into "{ { X } }" -- phase 5, CTO volet exigence 5.
+templates/agents

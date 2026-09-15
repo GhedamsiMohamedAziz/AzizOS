@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+*.age
+*.pem
+.env
+.env.*
+coverage/
+.omc/
+packages/web/test-results/
+packages/web/playwright-report/
+packages/web/e2e/.admin-context.json
+
+# Markdown: only README.md is tracked
+*.md
+!README.md

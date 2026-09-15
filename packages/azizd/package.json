@@ -1,0 +1,30 @@
+{
+  "name": "@aziz/azizd",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "azizd": "./dist/main.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aziz/agent-host": "workspace:*",
+    "@aziz/core": "workspace:*",
+    "@aziz/fleet": "workspace:*"
+  },
+  "devDependencies": {
+    "@aziz/cli": "workspace:*",
+    "@types/node": "22.10.5"
+  }
+}

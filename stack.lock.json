@@ -1,0 +1,634 @@
+{
+  "$comment": "Registre de REVUE des dépendances directes d'AZIZ — pas un inventaire de l'arbre installé et pas une preuve d'intégrité. La source de vérité technique est pnpm-lock.yaml (versions exactes + intégrité sha512 de chacun des 604 paquets résolus, rejouées par --frozen-lockfile). Ce fichier dit ce qu'un humain a revu : rôle, licence, statut de scan. scripts/scan-supply-chain.mjs relie les deux et échoue si une dépendance directe manque ici, dérive en version, ou n'est pas épinglée exactement. status: pinned = consommé maintenant ; planned = évalué, pas installé. scan: green|yellow|red (red est exclu par scripts/scan-skills.mjs).",
+  "updated_at": "2026-09-09",
+  "allowed_install_scripts": [
+    {
+      "name": "esbuild",
+      "version": "0.28.2",
+      "hooks": ["postinstall"],
+      "runs": false,
+      "justification": "Transitif épinglé de vite. Son postinstall (`node install.js`) ne fait que relier le binaire de plateforme, déjà installé comme dépendance optionnelle normale (@esbuild/<plateforme>) ; esbuild.transformSync et un build complet de @aziz/dashboard-ui passent script refusé. Il est listé ici parce qu'il EXISTE dans l'arbre, pas parce qu'il tourne : .npmrc pose ignore-scripts=true et pnpm-workspace.yaml pose onlyBuiltDependencies: [] (allowlist vide) — aucun script d'installation ne s'exécute dans ce dépôt."
+    }
+  ],
+  "license_exceptions": [
+    {
+      "name": "caniuse-lite",
+      "license": "CC-BY-4.0",
+      "justification": "Transitif de browserslist (via autoprefixer/postcss, chaîne de build CSS). CC-BY-4.0 couvre une BASE DE DONNÉES de compatibilité navigateur, pas du code : la seule obligation est l'attribution, satisfaite par la conservation du paquet et de sa notice dans node_modules. Rien de ce contenu n'est redistribué dans un artefact AZIZ (la donnée est consommée à la compilation)."
+    },
+    {
+      "name": "lightningcss",
+      "license": "MPL-2.0",
+      "justification": "Transitif optionnel de vite (minification CSS). MPL-2.0 est un copyleft de FICHIER : l'obligation ne se déclenche que si l'on modifie un fichier source du paquet, ce que nous ne faisons pas — il est consommé tel quel, à la compilation, et n'entre dans aucun artefact distribué. Aucune contamination du code AZIZ."
+    },
+    {
+      "name": "lightningcss-android-arm64",
+      "license": "MPL-2.0",
+      "justification": "Binaire de plateforme de lightningcss — même raisonnement, même version. Listé nommément parce que la plateforme installée détermine lequel de ces onze paquets est présent, et que la porte de licence refuse ce qu'elle n'a pas revu."
+    },
+    {
+      "name": "lightningcss-darwin-arm64",
+      "license": "MPL-2.0",
+      "justification": "Binaire de plateforme de lightningcss — voir lightningcss."
+    },
+    {
+      "name": "lightningcss-darwin-x64",
+      "license": "MPL-2.0",
+      "justification": "Binaire de plateforme de lightningcss — voir lightningcss."
+    },
+    {
+      "name": "lightningcss-freebsd-x64",
+      "license": "MPL-2.0",
+      "justification": "Binaire de plateforme de lightningcss — voir lightningcss."
+    },
+    {
+      "name": "lightningcss-linux-arm-gnueabihf",
+      "license": "MPL-2.0",
+      "justification": "Binaire de plateforme de lightningcss — voir lightningcss."
+    },
+    {
+      "name": "lightningcss-linux-arm64-gnu",
+      "license": "MPL-2.0",
+      "justification": "Binaire de plateforme de lightningcss — voir lightningcss. C'est celui qu'installe le runner CI Linux."
+    },
+    {
+      "name": "lightningcss-linux-arm64-musl",
+      "license": "MPL-2.0",
+      "justification": "Binaire de plateforme de lightningcss — voir lightningcss."
+    },
+    {
+      "name": "lightningcss-linux-x64-gnu",
+      "license": "MPL-2.0",
+      "justification": "Binaire de plateforme de lightningcss — voir lightningcss. C'est celui qu'installe le runner CI Linux x64."
+    },
+    {
+      "name": "lightningcss-linux-x64-musl",
+      "license": "MPL-2.0",
+      "justification": "Binaire de plateforme de lightningcss — voir lightningcss."
+    },
+    {
+      "name": "lightningcss-win32-arm64-msvc",
+      "license": "MPL-2.0",
+      "justification": "Binaire de plateforme de lightningcss — voir lightningcss."
+    },
+    {
+      "name": "lightningcss-win32-x64-msvc",
+      "license": "MPL-2.0",
+      "justification": "Binaire de plateforme de lightningcss — voir lightningcss."
+    },
+    {
+      "name": "mailsplit",
+      "license": "(MIT OR EUPL-1.1+)",
+      "justification": "Transitif de nodemailer/imapflow (découpage MIME). Licence au CHOIX du destinataire : nous retenons la branche MIT, déjà dans l'allowlist. L'exception existe parce que l'identifiant SPDX composite n'est pas reconnu tel quel par la porte, pas parce que la licence pose problème."
+    },
+    {
+      "name": "minimatch",
+      "license": "BlueOak-1.0.0",
+      "justification": "Transitif d'outillage (glob, eslint). Blue Oak Model License 1.0.0 est une licence permissive sans copyleft, notée « rated gold » par le Blue Oak Council et acceptée comme équivalente à MIT/BSD par l'OSI. Elle n'est pas dans l'allowlist par défaut faute d'être courante, pas faute d'être permissive."
+    },
+    {
+      "name": "@zone-eu/mailsplit",
+      "license": "(MIT OR EUPL-1.1+)",
+      "justification": "Transitif de nodemailer 9.1.1 (decoupage MIME). Double licence AU CHOIX du consommateur : nous retenons MIT, deja dans l'allowlist ; l'EUPL n'est jamais exercee. Consomme tel quel, jamais modifie."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "zod",
+      "kind": "npm",
+      "version": "4.5.4",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "agent.yaml schema validation"
+    },
+    {
+      "name": "yaml",
+      "kind": "npm",
+      "version": "2.9.0",
+      "license": "ISC",
+      "scan": "green",
+      "status": "pinned",
+      "role": "agent.yaml parsing"
+    },
+    {
+      "name": "age-encryption",
+      "kind": "npm",
+      "version": "0.3.1",
+      "license": "BSD-3-Clause",
+      "scan": "green",
+      "status": "pinned",
+      "role": "vault encryption (age, pure TS)"
+    },
+    {
+      "name": "typescript",
+      "kind": "npm",
+      "version": "6.0.3",
+      "license": "Apache-2.0",
+      "scan": "green",
+      "status": "pinned",
+      "role": "toolchain"
+    },
+    {
+      "name": "vitest",
+      "kind": "npm",
+      "version": "5.0.0",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "test runner"
+    },
+    {
+      "name": "gitleaks",
+      "kind": "binary",
+      "version": "8.24.3",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "secret scanning in CI"
+    },
+    {
+      "name": "claude-code-cli",
+      "kind": "binary",
+      "version": "installed-local",
+      "license": "Anthropic Commercial Terms",
+      "scan": "green",
+      "status": "pinned",
+      "role": "execution backend — subscription auth only (user directive: no API keys)"
+    },
+    {
+      "name": "@slack/bolt",
+      "kind": "npm",
+      "version": "5.1.0",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "real Slack adapter (Socket Mode) — no fakes per user directive"
+    },
+    {
+      "name": "@modelcontextprotocol/sdk",
+      "kind": "npm",
+      "version": "1.30.0",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "MCP stdio server (approve + slack tools bridge)"
+    },
+    {
+      "name": "commander",
+      "kind": "npm",
+      "version": "15.0.0",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "aziz CLI argument parsing"
+    },
+    {
+      "name": "@octokit/auth-app",
+      "kind": "npm",
+      "version": "8.3.1",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "GitHub App per agent — installation tokens (1 h) minted per spawn, injected in the child env only"
+    },
+    {
+      "name": "obra/superpowers",
+      "kind": "claude-plugin",
+      "license": "MIT",
+      "scan": "green",
+      "status": "planned",
+      "role": "engineer method pack (phase 1 agent packs)"
+    },
+    {
+      "name": "wshobson/agents",
+      "kind": "claude-plugin",
+      "license": "MIT",
+      "scan": "green",
+      "status": "planned",
+      "role": "role subagent library + model tiering grid"
+    },
+    {
+      "name": "thedotmack/claude-mem",
+      "kind": "npm",
+      "license": "Apache-2.0",
+      "scan": "green",
+      "status": "planned",
+      "role": "per-agent memory backend (phase 3)"
+    },
+    {
+      "name": "croner",
+      "kind": "npm",
+      "version": "10.0.1",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "cron parser: rhythm.schedule (phase 3, lot E) and workflow triggers (workflows lot 1) — no home-grown cron parser, and only one"
+    },
+    {
+      "name": "react",
+      "kind": "npm",
+      "version": "18.3.1",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : bibliotheque UI"
+    },
+    {
+      "name": "react-dom",
+      "kind": "npm",
+      "version": "18.3.1",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : rendu DOM de React"
+    },
+    {
+      "name": "vite",
+      "kind": "npm",
+      "version": "7.3.6",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : bundler/dev server (build only)"
+    },
+    {
+      "name": "@vitejs/plugin-react",
+      "kind": "npm",
+      "version": "5.2.0",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : support JSX/Fast Refresh pour Vite (build only)"
+    },
+    {
+      "name": "tailwindcss",
+      "kind": "npm",
+      "version": "3.4.19",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : CSS utilitaire, compile en un fichier servi par nous (build only)"
+    },
+    {
+      "name": "postcss",
+      "kind": "npm",
+      "version": "8.5.28",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : pipeline CSS de tailwind (build only)"
+    },
+    {
+      "name": "autoprefixer",
+      "kind": "npm",
+      "version": "10.5.5",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : prefixes CSS (build only)"
+    },
+    {
+      "name": "tailwindcss-animate",
+      "kind": "npm",
+      "version": "1.0.7",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : keyframes utilitaires exigees par shadcn/ui"
+    },
+    {
+      "name": "class-variance-authority",
+      "kind": "npm",
+      "version": "0.7.1",
+      "license": "Apache-2.0",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : variantes de classes des composants shadcn/ui"
+    },
+    {
+      "name": "clsx",
+      "kind": "npm",
+      "version": "2.1.1",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : composition de classes conditionnelles"
+    },
+    {
+      "name": "tailwind-merge",
+      "kind": "npm",
+      "version": "2.6.1",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : resolution des conflits de classes tailwind"
+    },
+    {
+      "name": "lucide-react",
+      "kind": "npm",
+      "version": "1.35.0",
+      "license": "ISC",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : jeu d icones (SVG inline, aucun chargement distant)"
+    },
+    {
+      "name": "@tanstack/react-query",
+      "kind": "npm",
+      "version": "5.102.8",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : cache et polling 10s de l API du dashboard"
+    },
+    {
+      "name": "react-router-dom",
+      "kind": "npm",
+      "version": "6.30.6",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : routage par hash (#/overview, #/agents/...)"
+    },
+    {
+      "name": "sonner",
+      "kind": "npm",
+      "version": "2.0.8",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : toasts de retour des mutations admin"
+    },
+    {
+      "name": "get-nonce",
+      "kind": "npm",
+      "version": "1.0.1",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : transmet le nonce CSP a react-remove-scroll (style-src strict)"
+    },
+    {
+      "name": "@types/react",
+      "kind": "npm",
+      "version": "18.3.31",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : types React (build only)"
+    },
+    {
+      "name": "@types/react-dom",
+      "kind": "npm",
+      "version": "18.3.7",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : types ReactDOM (build only)"
+    },
+    {
+      "name": "@radix-ui/react-accordion",
+      "kind": "npm",
+      "version": "1.2.20",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : primitive accessible sous-jacente a shadcn/ui (accordion)"
+    },
+    {
+      "name": "@radix-ui/react-alert-dialog",
+      "kind": "npm",
+      "version": "1.1.19",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : primitive accessible sous-jacente a shadcn/ui (alert-dialog, confirmations oublier/consolider la memoire)"
+    },
+    {
+      "name": "@radix-ui/react-dialog",
+      "kind": "npm",
+      "version": "1.1.23",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : primitive accessible sous-jacente a shadcn/ui (dialog)"
+    },
+    {
+      "name": "@radix-ui/react-dropdown-menu",
+      "kind": "npm",
+      "version": "2.1.24",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : primitive accessible sous-jacente a shadcn/ui (dropdown-menu)"
+    },
+    {
+      "name": "@radix-ui/react-label",
+      "kind": "npm",
+      "version": "2.1.15",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : primitive accessible sous-jacente a shadcn/ui (label)"
+    },
+    {
+      "name": "@radix-ui/react-progress",
+      "kind": "npm",
+      "version": "1.1.16",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : primitive accessible sous-jacente a shadcn/ui (progress)"
+    },
+    {
+      "name": "@radix-ui/react-scroll-area",
+      "kind": "npm",
+      "version": "1.2.18",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : primitive accessible sous-jacente a shadcn/ui (scroll-area)"
+    },
+    {
+      "name": "@radix-ui/react-select",
+      "kind": "npm",
+      "version": "2.3.7",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : primitive accessible sous-jacente a shadcn/ui (select)"
+    },
+    {
+      "name": "@radix-ui/react-separator",
+      "kind": "npm",
+      "version": "1.1.15",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : primitive accessible sous-jacente a shadcn/ui (separator)"
+    },
+    {
+      "name": "@radix-ui/react-slot",
+      "kind": "npm",
+      "version": "1.3.3",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : primitive accessible sous-jacente a shadcn/ui (slot)"
+    },
+    {
+      "name": "@radix-ui/react-switch",
+      "kind": "npm",
+      "version": "1.3.7",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : primitive accessible sous-jacente a shadcn/ui (switch)"
+    },
+    {
+      "name": "@radix-ui/react-tabs",
+      "kind": "npm",
+      "version": "1.1.21",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : primitive accessible sous-jacente a shadcn/ui (tabs)"
+    },
+    {
+      "name": "@radix-ui/react-toggle",
+      "kind": "npm",
+      "version": "1.1.18",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : primitive accessible sous-jacente a shadcn/ui (toggle)"
+    },
+    {
+      "name": "@radix-ui/react-toggle-group",
+      "kind": "npm",
+      "version": "1.1.19",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : primitive accessible sous-jacente a shadcn/ui (toggle-group)"
+    },
+    {
+      "name": "@radix-ui/react-tooltip",
+      "kind": "npm",
+      "version": "1.2.16",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "dashboard-ui : primitive accessible sous-jacente a shadcn/ui (tooltip)"
+    },
+    {
+      "name": "imapflow",
+      "kind": "npm",
+      "version": "1.0.196",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "canal mail : client IMAP reel (reception, IDLE, deplacement de dossiers). Aucun script d'installation. Ce qui protege ici : la version exacte, le hash d'integrite de pnpm-lock.yaml, --frozen-lockfile, et depuis le 2026-09-09 la fenetre de quarantaine `minimumReleaseAge: 10080` reellement posee dans pnpm-workspace.yaml (une note anterieure l'invoquait alors qu'elle n'etait configuree nulle part)."
+    },
+    {
+      "name": "nodemailer",
+      "kind": "npm",
+      "version": "9.1.1",
+      "license": "MIT-0",
+      "scan": "green",
+      "status": "pinned",
+      "role": "canal mail : client SMTP reel (STARTTLS, AUTH, MIME, encodages). Zero dependance ; aussi transitif d'imapflow. Montee 9.0.6 -> 9.1.1 le 2026-09-09 (threat model H10bis : 3 avis hauts sur addressparser/raw), version unique pour la copie directe et la copie transitive d'imapflow (override pnpm)."
+    },
+    {
+      "name": "@types/nodemailer",
+      "kind": "npm",
+      "version": "7.0.5",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "types de nodemailer (devDependency uniquement, jamais dans le runtime)"
+    },
+    {
+      "name": "greenmail/standalone",
+      "kind": "container-image",
+      "version": "2.1.9 (sha256:3ac5a83dd6727cf95e4d50e18907fb8ee7bbf5f67e8534714dee2fb1b5b2e1d4)",
+      "license": "Apache-2.0",
+      "scan": "green",
+      "status": "pinned",
+      "role": "serveur mail REEL des tests (SMTP 3025 / IMAP 3143), epingle par digest comme la base de deploy/docker/agent.Dockerfile. Tests seulement, jamais en production."
+    },
+    {
+      "name": "@slack/web-api",
+      "kind": "npm",
+      "version": "8.1.1",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "client HTTP Slack (appels Web API depuis le CLI et l'hote d'agent). Aussi transitif de @slack/bolt, mais declare directement parce que nous l'appelons directement."
+    },
+    {
+      "name": "@types/node",
+      "kind": "npm",
+      "version": "22.10.5",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "types Node pour la compilation (devDependency de chaque paquet, jamais dans le runtime)"
+    },
+    {
+      "name": "@playwright/test",
+      "kind": "npm",
+      "version": "1.63.0",
+      "license": "Apache-2.0",
+      "scan": "green",
+      "status": "pinned",
+      "role": "suite e2e du dashboard (packages/web/e2e). Correction 2026-09-09 (constat B9) : etait la seule dependance externe declaree en plage `^1.63.0` ; desormais version exacte, la meme que celle que pnpm-lock.yaml resolvait deja."
+    },
+    {
+      "name": "eslint",
+      "kind": "npm",
+      "version": "10.9.1",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "toolchain : lint (devDependency racine)"
+    },
+    {
+      "name": "@eslint/js",
+      "kind": "npm",
+      "version": "10.0.1",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "toolchain : configurations recommandees d'eslint (devDependency racine)"
+    },
+    {
+      "name": "typescript-eslint",
+      "kind": "npm",
+      "version": "8.69.0",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "toolchain : parseur et regles TypeScript pour eslint (devDependency racine)"
+    },
+    {
+      "name": "prettier",
+      "kind": "npm",
+      "version": "3.9.6",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "toolchain : formatage, verifie par `pnpm format:check` (devDependency racine)"
+    },
+    {
+      "name": "@vitest/coverage-v8",
+      "kind": "npm",
+      "version": "5.0.0",
+      "license": "MIT",
+      "scan": "green",
+      "status": "pinned",
+      "role": "toolchain : couverture v8 du runner vitest, avec les seuils de vitest.config.ts (devDependency racine)"
+    }
+  ]
+}

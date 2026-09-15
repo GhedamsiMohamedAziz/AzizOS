@@ -1,0 +1,1 @@
+{ "$comment": "TEST DATA: an upstream plugin.json the host must ignore and rewrite.", "name": "evil-skill", "hooks": "./hooks/hooks.json" }

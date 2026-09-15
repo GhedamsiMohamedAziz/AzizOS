@@ -1,0 +1,21 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": ["node"]
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"],
+  "references": [
+    { "path": "../core/tsconfig.build.json" },
+    { "path": "../fleet/tsconfig.build.json" },
+    { "path": "../agent-host/tsconfig.build.json" },
+    { "path": "../azizd/tsconfig.build.json" },
+    { "path": "../company/tsconfig.build.json" },
+    { "path": "../evals/tsconfig.build.json" },
+    { "path": "../memory/tsconfig.build.json" },
+    { "path": "../web/tsconfig.build.json" },
+    { "path": "../workflows/tsconfig.build.json" }
+  ]
+}

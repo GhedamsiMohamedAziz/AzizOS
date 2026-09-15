@@ -1,0 +1,76 @@
+# Cas d'usage 6 du plan : le 1er du mois, chaque agent extrait ses trois
+# leçons, une étape les consolide, un humain approuve, et seulement ensuite la
+# mémoire `team` est réécrite (même règle qu'aujourd'hui : consolider est un
+# acte d'admin).
+name: retro-equipe-mensuelle
+description: Retro mensuelle des lecons de chaque agent, consolidees apres approbation
+version: 1
+enabled: true
+timezone: Africa/Tunis
+
+triggers:
+  - cron: '0 9 1 * *'
+  - manual: true
+
+limits:
+  budget_usd: 2.5
+  timeout: 2h
+  concurrency: 1
+  missed: catch_up
+  on_concurrent: skip
+
+steps:
+  - id: lecons-leo
+    type: ask
+    agent: leo
+    prompt: |
+      Donne les trois leçons du mois écoulé, en une phrase chacune.
+    output_schema:
+      type: object
+      required: [lessons]
+      properties:
+        lessons: { type: array, items: { type: string } }
+
+  - id: lecons-abedaziz
+    type: ask
+    agent: abedaziz-darragi
+    prompt: |
+      Donne les trois leçons du mois écoulé, en une phrase chacune.
+    output_schema:
+      type: object
+      required: [lessons]
+      properties:
+        lessons: { type: array, items: { type: string } }
+
+  - id: consolidation
+    type: ask
+    agent: leo
+    needs: [lecons-leo, lecons-abedaziz]
+    prompt: |
+      Fusionne ces leçons en cinq au plus, sans doublon.
+
+      leo :
+      ${{ steps.lecons-leo.output.lessons | lines }}
+
+      abedaziz-darragi :
+      ${{ steps.lecons-abedaziz.output.lessons | lines }}
+    output_schema:
+      type: object
+      required: [lessons]
+      properties:
+        lessons: { type: array, items: { type: string } }
+
+  - id: validation
+    type: approval
+    needs: [consolidation]
+    to: admin
+    summary: Lecons du mois a consolider dans la memoire team
+    body: ${{ steps.consolidation.output.lessons | lines }}
+    expire: 48h
+    on_expire: fail
+
+  - id: ecriture
+    type: command
+    agent: leo
+    needs: [validation]
+    run: aziz memory consolidate --scope team

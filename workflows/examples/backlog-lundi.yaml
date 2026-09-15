@@ -1,0 +1,62 @@
+# Cas d'usage 3 du plan : le lundi matin, leo propose cinq tâches priorisées,
+# un humain approuve la liste, puis les tâches sont créées une par une.
+name: backlog-lundi
+description: Cinq taches priorisees proposees puis creees, chaque lundi matin
+version: 1
+enabled: true
+timezone: Africa/Tunis
+
+triggers:
+  - cron: '30 8 * * 1'
+  - manual: true
+
+limits:
+  budget_usd: 1.5
+  timeout: 90m
+  concurrency: 1
+  # Lundi férié, machine éteinte ? On rattrape UNE fois au démarrage : le
+  # backlog de la semaine reste utile mardi.
+  missed: catch_up
+  on_concurrent: queue
+
+vars:
+  projet: courant
+
+steps:
+  - id: propositions
+    type: ask
+    agent: leo
+    prompt: |
+      Propose cinq tâches priorisées pour le projet ${{ vars.projet }}, la plus
+      importante en premier. Une ligne par tâche.
+    output_schema:
+      type: object
+      required: [tasks]
+      properties:
+        tasks: { type: array, items: { type: string } }
+
+  - id: validation
+    type: approval
+    needs: [propositions]
+    to: admin
+    summary: Backlog propose pour la semaine
+    body: ${{ steps.propositions.output.tasks | lines }}
+    expire: 12h
+    # Personne n'a répondu avant mardi matin ? Le backlog n'est pas créé, et
+    # le run s'arrête proprement plutôt que d'ouvrir cinq tâches non validées.
+    on_expire: fail
+
+  - id: creation
+    type: fan_out
+    agent: leo
+    needs: [validation]
+    for_each: ${{ steps.propositions.output.tasks }}
+    max: 5
+    prompt: |
+      Crée la tâche « ${{ item }} » dans le projet ${{ vars.projet }}, avec une
+      description courte et une priorité cohérente avec l'ordre de la liste.
+    output_schema:
+      type: object
+      required: [task_id]
+      properties:
+        task_id: { type: string }

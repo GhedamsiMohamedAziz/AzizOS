@@ -1,0 +1,113 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Actions are pinned BY COMMIT SHA, not by tag (threat model M13). A tag is a
+# mutable pointer the action's owner can move at any time; a SHA is the code
+# that was reviewed. The human-readable version stays in the trailing comment
+# so a bump is still legible in a diff.
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    # Job-level so the cache KEY and the download both read the same single
+    # version: a key that could drift from the file it names would serve the
+    # wrong tarball for ever.
+    env:
+      GITLEAKS_VERSION: 8.24.3
+    strategy:
+      matrix:
+        node: [24, 26]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      # gitleaks is fetched from github.com, which answered 500 mid-run and
+      # turned a green pipeline red for a reason that had nothing to do with
+      # this repository. Two layers, in this order:
+      #
+      #  1. `actions/cache` keyed on the VERSION: once a run has fetched the
+      #     tarball, no later run on the same version touches github.com at
+      #     all, so a github.com outage stops being a CI outage.
+      #  2. three attempts with a growing backoff, for the cold-cache run that
+      #     still has to go out to the network — a single 500 is transient and
+      #     retrying is what a human would do by hand.
+      #
+      # The tarball, not the extracted binary, is what is cached: the download
+      # and the extraction are deliberately separate steps so the integrity
+      # check belongs to exactly one of them: the "Install gitleaks" step below
+      # runs `sha256sum -c` against a digest pinned in this workflow (threat
+      # model M14) on the very file cached here — a cache entry can only ever
+      # be extracted after passing it.
+      - name: Cache the gitleaks tarball
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/gitleaks
+          key: gitleaks-${{ env.GITLEAKS_VERSION }}-linux-x64
+      - name: Download gitleaks
+        run: |
+          set -euo pipefail
+          dest=~/.cache/gitleaks/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz
+          if [ -s "$dest" ]; then
+            echo "cache hit: $dest (github.com not contacted)"
+            exit 0
+          fi
+          mkdir -p ~/.cache/gitleaks
+          url="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          for attempt in 1 2 3; do
+            if curl -sSfL "$url" -o "$dest.part"; then
+              mv "$dest.part" "$dest"
+              exit 0
+            fi
+            rm -f "$dest.part"
+            echo "tentative ${attempt}/3 echouee pour ${url}"
+            [ "$attempt" = 3 ] || sleep "$((attempt * 5))"
+          done
+          echo "gitleaks introuvable apres 3 tentatives" >&2
+          exit 1
+      # The tool that detects secrets must not be the one thing downloaded
+      # unverified (threat model M14): a substituted gitleaks reports "no
+      # leaks" for ever, and nothing else in this pipeline would notice.
+      - name: Install gitleaks
+        env:
+          GITLEAKS_VERSION: 8.24.3
+          GITLEAKS_SHA256: 9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c
+        run: |
+          set -euo pipefail
+          tarball=~/.cache/gitleaks/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz
+          echo "${GITLEAKS_SHA256}  $tarball" | sha256sum -c -
+          tar xz -C /usr/local/bin -f "$tarball" gitleaks
+          gitleaks version
+      - run: pnpm install --frozen-lockfile
+      # AZIZ_RELAX_COVERAGE: CI has no Claude subscription login and no agent
+      # image, so the real integration suites gate themselves off and coverage
+      # thresholds would fail mechanically. Thresholds stay enforced in local
+      # `pnpm verify`, where the full suite runs for real.
+      - run: pnpm verify
+        env:
+          AZIZ_RELAX_COVERAGE: '1'
+
+  # A separate job rather than a step of `verify` (threat model H9): an
+  # advisory published overnight must turn CI red on its own, and it must be
+  # readable as "a dependency became vulnerable" and not as "the build broke".
+  # It runs once, not per Node version — the dependency tree is the same.
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # `--prod` on purpose: a high advisory on a RUNTIME dependency is
+      # reachable by an attacker (the mail parser is on the path of an
+      # unauthenticated inbound mail), while one on a build-time tool is not.
+      # Moderates are not a gate — they would make this permanently red and
+      # therefore permanently ignored.
+      - run: pnpm audit --audit-level=high --prod

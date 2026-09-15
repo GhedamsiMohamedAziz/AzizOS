@@ -1,0 +1,73 @@
+# Cas d'usage 4 du plan : chaque matin, les mails reçus depuis la veille sont
+# triés (répondre / créer une tâche / ignorer). Rien ne part sans qu'un humain
+# ait vu ce qui allait partir.
+name: triage-mail
+description: Tri des mails recus depuis la veille, reponses soumises a approbation
+version: 1
+enabled: true
+timezone: Africa/Tunis
+
+triggers:
+  - cron: '0 8 * * *'
+  # Lot 3 : `mail.received` est câblé sur la ligne que l'hôte journalise déjà
+  # (enveloppe seule : expéditeur, sujet, message-id). Le filtre porte sur
+  # l'agent, donc seule la boîte de cet agent réveille ce workflow — un mail
+  # arrivé chez quelqu'un d'autre ne déclenche rien.
+  - event: mail.received
+    filters:
+      agent: abedaziz-darragi
+  - manual: true
+
+limits:
+  budget_usd: 1.0
+  timeout: 45m
+  concurrency: 1
+  missed: skip
+  on_concurrent: skip
+
+vars:
+  boite: abedaziz-darragi
+
+steps:
+  - id: tri
+    type: ask
+    agent: abedaziz-darragi
+    prompt: |
+      Trie les mails reçus depuis hier dans la boîte de ${{ vars.boite }}.
+      Classe chacun en « répondre », « créer une tâche » ou « ignorer ».
+    output_schema:
+      type: object
+      required: [resume, a_repondre, a_traiter]
+      properties:
+        resume: { type: string }
+        a_repondre: { type: array, items: { type: string } }
+        a_traiter: { type: array, items: { type: string } }
+
+  - id: taches
+    type: task
+    agent: abedaziz-darragi
+    needs: [tri]
+    when: steps.tri.output.a_traiter not empty
+    title: Traiter les mails qui demandent du travail
+    description: |
+      Mails à transformer en travail :
+      ${{ steps.tri.output.a_traiter | lines }}
+    on_failure: continue
+
+  - id: validation
+    type: approval
+    needs: [tri]
+    when: steps.tri.output.a_repondre not empty
+    to: operator
+    summary: Reponses de la matinee a valider
+    body: ${{ steps.tri.output.a_repondre | lines }}
+    expire: 6h
+    on_expire: continue
+
+  - id: recap
+    type: notify
+    agent: abedaziz-darragi
+    needs: [taches, validation]
+    slack:
+      channel: C0C0PBUEC56
+      text: 'Triage mail du matin — ${{ steps.tri.output.resume }}'

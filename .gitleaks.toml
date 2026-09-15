@@ -1,0 +1,44 @@
+# Gitleaks configuration for AZIZ.
+#
+# Extends the default ruleset. The allowlist below names the EXACT fake
+# secret values used as test fixtures (redaction tests, recorded Slack doc
+# payloads). Allowlisting by value is stable across refactors, unlike the
+# line-number fingerprints of .gitleaksignore, which rot every time a test
+# file grows. Never add a broad path or rule here — a real secret pasted
+# into a test file must still fail the scan.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Deliberate fake fixture secrets (public doc values / obviously fake)"
+regexes = [
+  # Slack's own documented example verification token (public docs value).
+  '''z26uFbvR1xHJEdHE1OQiO6t8''',
+  # Obviously-fake Slack bot token used by redaction tests.
+  '''xoxb-1234567890-abcdefg''',
+  # Truncated fake age key used by redaction tests.
+  '''AGE-SECRET-KEY-1QZ\.\.\.''',
+  # Fake git signing key fingerprint in schema fixtures (yaml + inline forms).
+  '''ABCDEF1234567890''',
+  # Inbox dedupe-key fixtures that trip the generic entropy rule.
+  '''Ev-[a-z0-9]+-ambient''',
+  # Obviously-fake GitHub PAT (the alphabet in order) used by redaction tests.
+  '''ghp_abcdefghijklmnopqrstuvwxyz0123456789''',
+  # Obviously-fake GitHub PAT (AAAA BBBB … IIII) used by the child-environment
+  # and dashboard-console redaction tests. Present in the tree AND in history,
+  # and `scan-secrets.mjs` scans both — an allowlist that covered only the
+  # current tree would leave `pnpm verify` red for a value that never was a
+  # secret.
+  '''ghp_AAAABBBBCCCCDDDDEEEEFFFFGGGGHHHHIIII''',
+  # Obviously-fake Slack bot token (repeated digits) from the same fixtures.
+  # Written with {n} quantifiers so the allowlist entry itself does not
+  # trip GitHub push protection (it flagged the literal spelling).
+  '''xoxb-1{10}-2{10}-abcdefghijklmnop''',
+  # The two witnesses the H5 approval-preview test plants in a mail body: one
+  # to prove the body reaches the human's screen, one credential-SHAPED to
+  # prove it is masked before it does. Neither has ever been a secret — the
+  # second exists precisely so that a real one would be redacted.
+  '''phrase-temoin-exfiltration-9f2c''',
+  '''ghp_zzzzTEMOINzzzz0123456789abcdefghij''',
+]

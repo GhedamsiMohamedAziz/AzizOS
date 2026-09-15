@@ -1,0 +1,36 @@
+{
+  "$comment": "Curated skill catalog for skill_acquire (phase 4). Entries are pinned to exact commits; 'auto' acquisition is allowed ONLY for entries listed here (scan=green, curated). scripts/scan-skills.mjs verifies this file too. Agents never edit this file. 'tree_hash' is the sha256 of the BUILT plugin tree (same digest as buildSkillPlugin); 'PIN' means not yet reviewed at a fixed tree and disables the check for that entry.",
+  "updated_at": "2026-09-05",
+  "entries": [
+    {
+      "name": "humanizer",
+      "repo": "https://github.com/blader/humanizer",
+      "commit": "PIN_ON_FIRST_ACQUIRE",
+      "license": "MIT",
+      "scan": "green",
+      "skill_path": ".",
+      "role": "voice humanization pack (spec §3.3)",
+      "tree_hash": "PIN"
+    },
+    {
+      "name": "stop-slop",
+      "repo": "https://github.com/hardikpandya/stop-slop",
+      "commit": "PIN_ON_FIRST_ACQUIRE",
+      "license": "MIT",
+      "scan": "green",
+      "skill_path": ".",
+      "role": "anti-slop writing rules",
+      "tree_hash": "PIN"
+    },
+    {
+      "name": "research",
+      "repo": "https://github.com/hec-ovi/research-skill",
+      "commit": "109589751168ab42f929f3cd1741bd2946b4880b",
+      "license": "MIT",
+      "scan": "green",
+      "skill_path": ".",
+      "role": "deep research with persistent .research/ store (user-requested for leo)",
+      "tree_hash": "e04bbcf9716574b00cf89df73828d707f12c7831dd5a8daa61d24e964945d77b"
+    }
+  ]
+}

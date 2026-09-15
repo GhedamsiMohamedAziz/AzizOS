@@ -1,0 +1,60 @@
+[Unit]
+Description=azizd — daemon de supervision des agents aziz
+Documentation=file:///opt/aziz/docs/RUNBOOK.md
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=aziz
+Group=aziz
+ExecStart=/usr/bin/node /opt/aziz/packages/azizd/dist/main.js
+Environment=AZIZ_HOME=/var/lib/aziz/.aziz
+Restart=on-failure
+RestartSec=5
+
+# --- Durcissement ---------------------------------------------------------
+# azizd doit conserver l'accès au socket Docker (/var/run/docker.sock) pour
+# piloter les conteneurs d'agents, et à son propre répertoire d'état sous
+# /var/lib/aziz. ProtectSystem=strict rend tout le reste du système de
+# fichiers en lecture seule pour ce service ; ReadWritePaths ouvre uniquement
+# ces deux chemins. NoNewPrivileges empêche toute élévation via setuid/setgid
+# binaires. PrivateTmp isole /tmp du reste du système. Le service reste
+# root-équivalent via le groupe docker (voir deploy/README.md) : ce
+# durcissement protège des dérives des agents supervisés, pas d'une
+# compromission d'azizd lui-même.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/aziz /var/run/docker.sock
+PrivateTmp=yes
+
+# Complété le 2026-09-09 (modèle de menaces M16).
+# UMask=0077 : azizd crée des bases SQLite qui naissaient en 0644 (M10) ; tant
+#   que le chmod applicatif n'est pas là, l'umask du service les protège.
+# ProtectHome=tmpfs : /home, /root et /run/user deviennent des tmpfs vides.
+#   Le home du service est /var/lib/aziz, hors de ces trois chemins, donc rien
+#   de légitime n'est perdu -- mais les identifiants d'un opérateur qui se
+#   connecte au VPS ne sont plus lisibles depuis azizd (cf. H6 côté agents).
+# PrivateDevices=yes : /dev réduit au strict minimum, pas d'accès disque brut.
+# ProtectKernelTunables / ProtectKernelModules / ProtectControlGroups :
+#   /proc/sys, /sys, les modules et les cgroups en lecture seule.
+# RestrictSUIDSGID=yes : le service ne peut pas créer de binaire setuid.
+# RestrictAddressFamilies : Unix (socket Docker, socket admin) + IP. Rien
+#   d'autre -- ni AF_NETLINK, ni AF_PACKET.
+# RestrictNamespaces / LockPersonality / MemoryDenyWriteExecute : referment
+#   les primitives classiques d'évasion et de chargement de code.
+UMask=0077
+ProtectHome=tmpfs
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+RemoveIPC=yes
+
+[Install]
+WantedBy=multi-user.target
