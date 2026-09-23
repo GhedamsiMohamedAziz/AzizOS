@@ -104,13 +104,26 @@ export default defineConfig({
         //   as a detached child process, by the azizd CLI lifecycle test.
         'packages/azizd/src/main.ts',
       ],
-      // Thresholds are enforced where the FULL suite can run (a machine with
-      // a subscription-logged-in claude CLI and Docker). CI has no Claude
-      // credentials, so its gated integration suites skip and mechanical
-      // coverage drops; CI sets AZIZ_RELAX_COVERAGE=1 (see ci.yml) instead of
-      // us faking the tests. Never set this locally.
+      // Two floors, never zero. The strict 80% bar is enforced where the FULL
+      // suite can run: a machine with a subscription-logged-in claude CLI and
+      // Docker (local `pnpm verify`), and the nightly credentialed CI job.
+      //
+      // CI on push/PR has no Claude credentials, so the gated integration
+      // suites skip and mechanical coverage of the core files drops. It sets
+      // AZIZ_RELAX_COVERAGE=1 (see ci.yml) — but that now LOWERS the bar to a
+      // floor the unit + architecture projects can meet on their own, instead
+      // of removing the gate entirely. This is a deliberately safe, low value:
+      // it exists to catch a real collapse (a whole package losing its tests),
+      // not to measure the full suite. Raise it toward the real unit-only
+      // number once `pnpm test --project unit --project architecture` has been
+      // measured. Never set AZIZ_RELAX_COVERAGE locally.
       thresholds: process.env['AZIZ_RELAX_COVERAGE']
-        ? undefined
+        ? {
+            statements: 50,
+            branches: 50,
+            functions: 50,
+            lines: 50,
+          }
         : {
             statements: 80,
             branches: 80,
